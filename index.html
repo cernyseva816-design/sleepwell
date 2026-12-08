@@ -331,22 +331,28 @@ const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxaKyN9TOHJ3A
 async function submitForm(e){
   e.preventDefault();
   const form = e.target;
-  const data = Object.fromEntries(new FormData(form));
+  const formData = new FormData(form);
+  const data = Object.fromEntries(formData);
   data.date = new Date().toLocaleString('ru-RU');
   data.source = 'landing-sleepwell';
+  
   try{
-    await fetch(GOOGLE_SCRIPT_URL,{
-      method:'POST',
-      mode:'no-cors',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify(data)
+    // Отправляем как FormData вместо JSON
+    await fetch(GOOGLE_SCRIPT_URL, {
+      method: 'POST',
+      body: formData
     });
+    
     form.reset();
-    document.getElementById('formSuccess').style.display='block';
-    setTimeout(()=>document.getElementById('formSuccess').style.display='none',5000);
-  }catch(err){
+    document.getElementById('formSuccess').style.display = 'block';
+    setTimeout(() => {
+      document.getElementById('formSuccess').style.display = 'none';
+    }, 5000);
+  } catch(err) {
+    console.error('Ошибка:', err);
     alert('Ошибка отправки. Попробуйте позже или позвоните: +7 (800) 555-35-35');
   }
+}
 }
 </script>
 </body>
