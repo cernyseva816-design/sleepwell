@@ -325,6 +325,7 @@ function toggleMenu(){document.getElementById('navLinks').classList.toggle('open
 function closeMenu(){document.getElementById('navLinks').classList.remove('open')}
 function toggleFaq(el){el.parentElement.classList.toggle('active')}
 
+// ⚠️ ВСТАВЬТЕ СЮДА НОВЫЙ ТОКЕН, ПОЛУЧЕННЫЙ ПОСЛЕ ОТЗЫВА СТАРОГО!
 const TELEGRAM_BOT_TOKEN = '9117804450:AAGme9kqUeG9FktNmeoQh2iy_jF_BYLdBYc';
 const TELEGRAM_CHAT_ID = '5513416839';
   
@@ -334,32 +335,43 @@ async function submitForm(e){
   const formData = new FormData(form);
   const data = Object.fromEntries(formData);
   
-  const message = `🆕 Новая заявка SleepWell\n\n` +
-    `👤 Имя: ${data.name}\n` +
-    `📱 Телефон: ${data.phone}\n` +
-    `📧 Email: ${data.email || 'не указан'}\n` +
-    `🏙 Город: ${data.city}\n` +
-    `💬 Комментарий: ${data.comment || 'нет'}\n` +
-    `📅 Дата: ${new Date().toLocaleString('ru-RU')}`;
+  // Используем Markdown для красивого выделения жирным
+  const message = `🆕 *Новая заявка SleepWell*\n\n` +
+    `👤 *Имя:* ${data.name}\n` +
+    `📱 *Телефон:* ${data.phone}\n` +
+    `📧 *Email:* ${data.email || 'не указан'}\n` +
+    `🏙 *Город:* ${data.city}\n` +
+    `💬 *Комментарий:* ${data.comment || 'нет'}\n` +
+    `📅 *Дата:* ${new Date().toLocaleString('ru-RU')}`;
   
   try {
-    await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+    const response = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({
         chat_id: TELEGRAM_CHAT_ID,
         text: message,
-        parse_mode: 'HTML'
+        parse_mode: 'Markdown'
       })
     });
     
-    form.reset();
-    document.getElementById('formSuccess').style.display = 'block';
-    setTimeout(() => {
-      document.getElementById('formSuccess').style.display = 'none';
-    }, 5000);
+    const result = await response.json();
+    
+    if (result.ok) {
+      // Успех
+      form.reset();
+      document.getElementById('formSuccess').style.display = 'block';
+      setTimeout(() => {
+        document.getElementById('formSuccess').style.display = 'none';
+      }, 5000);
+    } else {
+      // Ошибка от Telegram (выводим её в консоль и пользователю)
+      console.error('Ошибка Telegram API:', result);
+      alert('Ошибка отправки: ' + result.description);
+    }
   } catch(err) {
-    alert('Ошибка отправки. Попробуйте позже.');
+    console.error('Ошибка сети:', err);
+    alert('Ошибка отправки. Проверьте интернет или попробуйте позже.');
   }
 }
 </script>
