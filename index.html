@@ -328,19 +328,32 @@ function toggleFaq(el){el.parentElement.classList.toggle('active')}
 // ⚠️ ЗАМЕНИТЕ этот URL на свой URL Google Apps Script (см. инструкцию ниже)
 const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby8-8WBqP5MKO8Hx2ikfq-tFd_orP-l855sPblKebkIs1Vmlah9yknXFs3L0sJyJfLT/exec';
 
+const TELEGRAM_BOT_TOKEN = 'ВАШ_ТОКЕН_БОТА';
+const TELEGRAM_CHAT_ID = 'ВАШ_CHAT_ID';
+
 async function submitForm(e){
   e.preventDefault();
   const form = e.target;
   const formData = new FormData(form);
   const data = Object.fromEntries(formData);
-  data.date = new Date().toLocaleString('ru-RU');
-  data.source = 'landing-sleepwell';
   
-  try{
-    // Отправляем как FormData вместо JSON
-    await fetch(GOOGLE_SCRIPT_URL, {
+  const message = `🆕 Новая заявка SleepWell\n\n` +
+    `👤 Имя: ${data.name}\n` +
+    `📱 Телефон: ${data.phone}\n` +
+    `📧 Email: ${data.email || 'не указан'}\n` +
+    `🏙 Город: ${data.city}\n` +
+    `💬 Комментарий: ${data.comment || 'нет'}\n` +
+    `📅 Дата: ${new Date().toLocaleString('ru-RU')}`;
+  
+  try {
+    await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
       method: 'POST',
-      body: formData
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        chat_id: TELEGRAM_CHAT_ID,
+        text: message,
+        parse_mode: 'HTML'
+      })
     });
     
     form.reset();
@@ -349,10 +362,10 @@ async function submitForm(e){
       document.getElementById('formSuccess').style.display = 'none';
     }, 5000);
   } catch(err) {
-    console.error('Ошибка:', err);
-    alert('Ошибка отправки. Попробуйте позже или позвоните: +7 (800) 555-35-35');
+    alert('Ошибка отправки. Попробуйте позже.');
   }
 }
+
 }
 </script>
 </body>
